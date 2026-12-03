@@ -4,16 +4,13 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import Link from 'next/link';
 import Script from 'next/script';
-import { type ReactNode, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 
-import { configureGoogleAdsWebsiteCallConversion } from '../phone/configureGoogleAdsWebsiteCallConversion';
-import { createGoogleConsentState } from './createGoogleConsentState';
+import { PhoneNumberContext } from '../phone/PhoneNumberContext';
 import { MeasurementConsentContext } from './MeasurementConsentContext';
+import { useMeasurementConsent } from './useMeasurementConsent';
 
-const CONSENT_STORAGE_KEY = 'akon-taxi-google-consent-v2';
 const GOOGLE_ADS_TAG_ID = 'AW-18499497170';
-
-type ConsentChoice = 'granted' | 'denied';
 
 interface ConsentManagerProps {
   readonly children?: ReactNode;
@@ -46,52 +43,25 @@ function EnabledConsentManager({
   children,
   websiteCallConversionLabel,
 }: Pick<ConsentManagerProps, 'children' | 'websiteCallConversionLabel'>) {
-  const [choice, setChoice] = useState<ConsentChoice | null>(null);
-  const [isReady, setIsReady] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      const storedChoice = readStoredConsent();
-
-      if (storedChoice) {
-        updateGoogleConsent(storedChoice, websiteCallConversionLabel);
-        setChoice(storedChoice);
-      }
-      setIsReady(true);
-    });
-
-    return () => window.clearTimeout(timeout);
-  }, [websiteCallConversionLabel]);
-
-  const saveChoice = (nextChoice: ConsentChoice) => {
-    window.localStorage.setItem(CONSENT_STORAGE_KEY, nextChoice);
-    updateGoogleConsent(nextChoice, websiteCallConversionLabel);
-    setChoice(nextChoice);
-    setIsSettingsOpen(false);
-    // A previously loaded measurement script must not survive a consent withdrawal.
-    if (nextChoice === 'denied' && choice === 'granted') window.location.reload();
-  };
-
-  const isOpen = isReady && (choice === null || isSettingsOpen);
+  const { hasMeasurementConsent, isOpen, isSettingsOpen, openSettings, phoneNumber, saveChoice } =
+    useMeasurementConsent({ websiteCallConversionLabel });
   return (
-    <MeasurementConsentContext.Provider value={choice === 'granted'}>
-      {children}
-      <GoogleMeasurement isEnabled={choice === 'granted'} />
-      {isOpen ? (
-        <ConsentDialog
-          isSettingsOpen={isSettingsOpen}
-          onAccept={() => saveChoice('granted')}
-          onDecline={() => saveChoice('denied')}
-        />
-      ) : (
-        <button
-          className="consent-manager__reopen"
-          onClick={() => setIsSettingsOpen(true)}
-          type="button"
-        >
-          Datenschutz-Einstellungen
-        </button>
-      )}
+    <MeasurementConsentContext.Provider value={hasMeasurementConsent}>
+      <PhoneNumberContext.Provider value={phoneNumber}>
+        {children}
+        <GoogleMeasurement isEnabled={hasMeasurementConsent} />
+        {isOpen ? (
+          <ConsentDialog
+            isSettingsOpen={isSettingsOpen}
+            onAccept={() => saveChoice('granted')}
+            onDecline={() => saveChoice('denied')}
+          />
+        ) : (
+          <button className="consent-manager__reopen" onClick={openSettings} type="button">
+            Datenschutz-Einstellungen
+          </button>
+        )}
+      </PhoneNumberContext.Provider>
     </MeasurementConsentContext.Provider>
   );
 }
@@ -155,21 +125,4 @@ function ConsentDialog({ isSettingsOpen, onAccept, onDecline }: ConsentDialogPro
       </div>
     </aside>
   );
-}
-
-/*** Read a previously stored, valid consent choice without trusting arbitrary local storage content. */
-function readStoredConsent(): ConsentChoice | null {
-  const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-
-  return value === 'granted' || value === 'denied' ? value : null;
-}
-
-/*** Queue the consent update before loading or using the optional Google Ads tag. */
-function updateGoogleConsent(choice: ConsentChoice, websiteCallConversionLabel?: string) {
-  window.gtag?.('consent', 'update', createGoogleConsentState(choice === 'granted'));
-
-  if (choice === 'granted') {
-    window.gtag?.('config', GOOGLE_ADS_TAG_ID);
-    configureGoogleAdsWebsiteCallConversion(window.gtag, websiteCallConversionLabel);
-  }
 }
