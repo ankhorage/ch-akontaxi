@@ -14,6 +14,11 @@ type GoogleTagCommand =
       },
     ]
   | [command: 'js', date: Date]
+  | [
+      command: 'config',
+      targetId: `AW-18499497170/${string}`,
+      parameters: { readonly phone_conversion_number: string },
+    ]
   | [command: 'config', targetId: 'AW-18499497170']
   | [
       command: 'event',

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { type ReactNode, useEffect, useState } from 'react';
 
+import { configureGoogleAdsWebsiteCallConversion } from '../phone/configureGoogleAdsWebsiteCallConversion';
 import { createGoogleConsentState } from './createGoogleConsentState';
 import { MeasurementConsentContext } from './MeasurementConsentContext';
 
@@ -17,10 +18,15 @@ type ConsentChoice = 'granted' | 'denied';
 interface ConsentManagerProps {
   readonly children?: ReactNode;
   readonly measurementEnabled?: boolean;
+  readonly websiteCallConversionLabel?: string;
 }
 
 /*** Render no tracking or consent UI unless optional measurement is explicitly enabled at build time. */
-export function ConsentManager({ children, measurementEnabled = false }: ConsentManagerProps) {
+export function ConsentManager({
+  children,
+  measurementEnabled = false,
+  websiteCallConversionLabel,
+}: ConsentManagerProps) {
   if (!measurementEnabled) {
     return (
       <MeasurementConsentContext.Provider value={false}>
@@ -28,11 +34,18 @@ export function ConsentManager({ children, measurementEnabled = false }: Consent
       </MeasurementConsentContext.Provider>
     );
   }
-  return <EnabledConsentManager>{children}</EnabledConsentManager>;
+  return (
+    <EnabledConsentManager websiteCallConversionLabel={websiteCallConversionLabel}>
+      {children}
+    </EnabledConsentManager>
+  );
 }
 
 /*** Preserve explicit opt-in and revocation only when optional measurement is enabled. */
-function EnabledConsentManager({ children }: Pick<ConsentManagerProps, 'children'>) {
+function EnabledConsentManager({
+  children,
+  websiteCallConversionLabel,
+}: Pick<ConsentManagerProps, 'children' | 'websiteCallConversionLabel'>) {
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -41,18 +54,18 @@ function EnabledConsentManager({ children }: Pick<ConsentManagerProps, 'children
       const storedChoice = readStoredConsent();
 
       if (storedChoice) {
-        updateGoogleConsent(storedChoice);
+        updateGoogleConsent(storedChoice, websiteCallConversionLabel);
         setChoice(storedChoice);
       }
       setIsReady(true);
     });
 
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [websiteCallConversionLabel]);
 
   const saveChoice = (nextChoice: ConsentChoice) => {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, nextChoice);
-    updateGoogleConsent(nextChoice);
+    updateGoogleConsent(nextChoice, websiteCallConversionLabel);
     setChoice(nextChoice);
     setIsSettingsOpen(false);
     // A previously loaded measurement script must not survive a consent withdrawal.
@@ -152,10 +165,11 @@ function readStoredConsent(): ConsentChoice | null {
 }
 
 /*** Queue the consent update before loading or using the optional Google Ads tag. */
-function updateGoogleConsent(choice: ConsentChoice) {
+function updateGoogleConsent(choice: ConsentChoice, websiteCallConversionLabel?: string) {
   window.gtag?.('consent', 'update', createGoogleConsentState(choice === 'granted'));
 
   if (choice === 'granted') {
     window.gtag?.('config', GOOGLE_ADS_TAG_ID);
+    configureGoogleAdsWebsiteCallConversion(window.gtag, websiteCallConversionLabel);
   }
 }

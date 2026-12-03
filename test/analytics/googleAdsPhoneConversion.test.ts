@@ -3,16 +3,39 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { createGoogleAdsPhoneConversionEvent } from '../../src/features/phone/createGoogleAdsPhoneConversionEvent';
+import { configureGoogleAdsWebsiteCallConversion } from '../../src/features/phone/configureGoogleAdsWebsiteCallConversion';
 import { handlePhoneLinkClick } from '../../src/features/phone/handlePhoneLinkClick';
 import { PhoneLink } from '../../src/features/phone/PhoneLink';
 import { reportGoogleAdsPhoneConversion } from '../../src/features/phone/reportGoogleAdsPhoneConversion';
 
-type GoogleAdsConversionCall = Extract<
-  Parameters<NonNullable<Window['gtag']>>,
-  ['event', unknown, unknown]
->;
+type GoogleAdsCall = Parameters<NonNullable<Window['gtag']>>;
 
 describe('Google Ads phone conversion', () => {
+  test('configures Google forwarding-number measurement only from a valid website-call label', () => {
+    const calls: GoogleAdsCall[] = [];
+    const googleTag = (...args: Parameters<NonNullable<Window['gtag']>>) => calls.push(args);
+
+    expect(configureGoogleAdsWebsiteCallConversion(googleTag, 'websiteCallLabel_123')).toBe(true);
+    expect(calls).toEqual([
+      [
+        'config',
+        'AW-18499497170/websiteCallLabel_123',
+        { phone_conversion_number: '077 236 60 68' },
+      ],
+    ]);
+  });
+
+  test.each([undefined, '', 'not a label', 'AW-18499497170/cWP7CPzmyakdENLZn_VE'])(
+    'does not configure forwarding-number measurement from %p',
+    (conversionLabel) => {
+      let callCount = 0;
+      const googleTag = (..._args: Parameters<NonNullable<Window['gtag']>>) => (callCount += 1);
+
+      expect(configureGoogleAdsWebsiteCallConversion(googleTag, conversionLabel)).toBe(false);
+      expect(callCount).toBe(0);
+    },
+  );
+
   test('uses the enabled click-to-call conversion destination', () => {
     expect(createGoogleAdsPhoneConversionEvent()).toEqual({
       send_to: 'AW-18499497170/cWP7CPzmyakdENLZn_VE',
@@ -22,7 +45,7 @@ describe('Google Ads phone conversion', () => {
   });
 
   test('reports one conversion without changing telephone navigation', () => {
-    const calls: GoogleAdsConversionCall[] = [];
+    const calls: GoogleAdsCall[] = [];
     const googleTag = (...args: Parameters<NonNullable<Window['gtag']>>) => {
       if (args[0] === 'event') {
         calls.push(args);

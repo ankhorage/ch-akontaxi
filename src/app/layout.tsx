@@ -21,8 +21,9 @@ interface LayoutProps {
 
 /*** Render the document shell and shared search/social metadata for every route. */
 export default function Layout({ children }: LayoutProps) {
-  // The paused campaign does not justify loading optional measurement. Requires a new build to enable.
+  // Optional measurement requires an explicit, consent-reviewed production build.
   const measurementEnabled = process.env.GOOGLE_ADS_MEASUREMENT_ENABLED === 'true';
+  const websiteCallConversionLabel = process.env.GOOGLE_ADS_WEBSITE_CALL_CONVERSION_LABEL;
   return (
     <html lang="de-CH">
       <body className={montserrat.variable}>
@@ -41,7 +42,12 @@ export default function Layout({ children }: LayoutProps) {
             `}
           </Script>
         ) : null}
-        <ConsentManager measurementEnabled={measurementEnabled}>{children}</ConsentManager>
+        <ConsentManager
+          measurementEnabled={measurementEnabled}
+          websiteCallConversionLabel={websiteCallConversionLabel}
+        >
+          {children}
+        </ConsentManager>
       </body>
     </html>
   );
