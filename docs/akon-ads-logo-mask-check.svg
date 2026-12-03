@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" viewBox="0 0 680 360" role="img" aria-labelledby="title description">
+  <title id="title">AKON TAXI logo circular-mask checks</title>
+  <desc id="description">The white logo is checked on a dark circle and the dark logo is checked on a light circle.</desc>
+  <rect width="680" height="360" fill="#f5f2e9" />
+  <text x="340" y="44" fill="#12212b" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">Circular-mask logo checks</text>
+  <circle cx="180" cy="190" r="120" fill="#161616" />
+  <g transform="translate(60 140) scale(2)">
+    <path fill="#FFF" fill-rule="evenodd" d="M58 6 118 95H86L73 75H42L29 95H0L58 6Zm0 39-9 15h18L58 45Z"/>
+    <path d="M12 88C34 61 64 47 111 29" fill="none" stroke="#FFD100" stroke-linecap="round" stroke-width="8"/>
+  </g>
+  <circle cx="500" cy="190" r="120" fill="#FFF" stroke="#d9d5cc" />
+  <g transform="translate(380 140) scale(2)">
+    <path fill="#161616" fill-rule="evenodd" d="M58 6 118 95H86L73 75H42L29 95H0L58 6Zm0 39-9 15h18L58 45Z"/>
+    <path d="M12 88C34 61 64 47 111 29" fill="none" stroke="#FFD100" stroke-linecap="round" stroke-width="8"/>
+  </g>
+  <text x="180" y="338" fill="#12212b" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">dark background</text>
+  <text x="500" y="338" fill="#12212b" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">light background</text>
+</svg>
