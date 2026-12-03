@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { BUSINESS } from '../../constants/business';
 import { PhoneLink } from '../phone/PhoneLink';
+import { PhoneNumber } from '../phone/PhoneNumber';
 import { MotionReveal } from './MotionReveal';
 
 const SERVICES = [
@@ -28,7 +29,7 @@ export function ServiceSection() {
         <h2>Taxi und Fahrservice rund um Wetzikon.</h2>
         <p>
           Wenn Sie eine Fahrt in Wetzikon oder im Zürcher Oberland planen, erreichen Sie AKON TAXI
-          ohne Umweg direkt unter {BUSINESS.phoneDisplay}.
+          ohne Umweg direkt unter <PhoneNumber />.
         </p>
       </MotionReveal>
       <MotionReveal className="service-grid" delay={0.08}>

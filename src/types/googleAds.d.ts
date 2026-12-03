@@ -17,7 +17,10 @@ type GoogleTagCommand =
   | [
       command: 'config',
       targetId: `AW-18499497170/${string}`,
-      parameters: { readonly phone_conversion_number: string },
+      parameters: {
+        readonly phone_conversion_number: string;
+        readonly phone_conversion_callback: (formattedNumber: string, mobileNumber: string) => void;
+      },
     ]
   | [command: 'config', targetId: 'AW-18499497170']
   | [
