@@ -1,7 +1,8 @@
 import { getImageProps } from 'next/image';
 
-import { BUSINESS } from '../../constants/business';
+import { PhoneCallToAction } from '../phone/PhoneCallToAction';
 import { PhoneLink } from '../phone/PhoneLink';
+import { PhoneNumber } from '../phone/PhoneNumber';
 
 /*** Render one responsive, eagerly discoverable hero image without hiding first-viewport content. */
 export function Hero() {
@@ -42,15 +43,14 @@ export function Hero() {
           Oberland.
         </p>
         <div className="hero__actions">
-          <PhoneLink className="button hero__call-action">
-            <span aria-hidden="true">☎</span>
-            Jetzt anrufen
-          </PhoneLink>
+          <PhoneCallToAction className="button hero__call-action" showSupportingText />
           <a className="button button--ghost" href="#fahrservice">
             Mehr erfahren
           </a>
         </div>
-        <PhoneLink className="hero__phone">{BUSINESS.phoneDisplay}</PhoneLink>
+        <PhoneLink className="hero__phone">
+          <PhoneNumber />
+        </PhoneLink>
       </div>
     </section>
   );

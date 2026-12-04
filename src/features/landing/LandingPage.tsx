@@ -1,9 +1,8 @@
-import { BUSINESS } from '../../constants/business';
 import type { LandingPageDetails } from '../../types/landing';
 import { ContactSection } from '../home/ContactSection';
 import { SiteFooter } from '../home/SiteFooter';
 import { SiteHeader } from '../home/SiteHeader';
-import { PhoneLink } from '../phone/PhoneLink';
+import { PhoneCallToAction } from '../phone/PhoneCallToAction';
 
 /*** Render a useful, accessible call-first destination without unsupported service promises. */
 export function LandingPage({ page }: { readonly page: LandingPageDetails }) {
@@ -16,10 +15,7 @@ export function LandingPage({ page }: { readonly page: LandingPageDetails }) {
             <p className="eyebrow">{page.eyebrow}</p>
             <h1 id="landing-title">{page.heading}</h1>
             <p className="landing-hero__lead">{page.intro}</p>
-            <PhoneLink className="button">
-              <span aria-hidden="true">☎</span>
-              Jetzt anrufen: {BUSINESS.phoneDisplay}
-            </PhoneLink>
+            <PhoneCallToAction className="button" showNumber showSupportingText />
           </div>
         </section>
         <section className="landing-details section" aria-labelledby="landing-details-title">
@@ -39,10 +35,7 @@ export function LandingPage({ page }: { readonly page: LandingPageDetails }) {
         <ContactSection />
       </main>
       <SiteFooter />
-      <PhoneLink className="mobile-call">
-        <span aria-hidden="true">☎</span>
-        {BUSINESS.phoneDisplay}
-      </PhoneLink>
+      <PhoneCallToAction className="mobile-call" showNumber />
     </div>
   );
 }

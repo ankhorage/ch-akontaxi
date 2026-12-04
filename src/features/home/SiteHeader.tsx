@@ -1,10 +1,17 @@
 import Link from 'next/link';
 
+import { BUSINESS } from '../../constants/business';
 import { BrandLogo } from '../brand/BrandLogo';
-import { PhoneLink } from '../phone/PhoneLink';
+import { PhoneCallToAction } from '../phone/PhoneCallToAction';
 
 /*** Render navigation to homepage sections or service destinations and a persistent call action. */
-export function SiteHeader({ isLanding = false }: { readonly isLanding?: boolean }) {
+export function SiteHeader({
+  isLanding = false,
+  useBusinessPhone = false,
+}: {
+  readonly isLanding?: boolean;
+  readonly useBusinessPhone?: boolean;
+}) {
   return (
     <header className="site-header">
       <Link
@@ -25,7 +32,14 @@ export function SiteHeader({ isLanding = false }: { readonly isLanding?: boolean
             ← Zur Startseite
           </Link>
         )}
-        <PhoneLink className="button button--small">Jetzt anrufen</PhoneLink>
+        {useBusinessPhone ? (
+          <a className="button button--small" href={BUSINESS.phoneHref}>
+            <span aria-hidden="true">☎</span>
+            Jetzt anrufen
+          </a>
+        ) : (
+          <PhoneCallToAction className="button button--small" />
+        )}
       </div>
     </header>
   );

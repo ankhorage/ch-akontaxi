@@ -1,14 +1,13 @@
 import { BUSINESS } from '../../constants/business';
 import { SiteFooter } from '../home/SiteFooter';
 import { SiteHeader } from '../home/SiteHeader';
-import { PhoneLink } from '../phone/PhoneLink';
 import { PrivacyNotice } from './PrivacyNotice';
 
 /*** Render confirmed proprietor, postal address and public contact details. */
 export function ImprintPage() {
   return (
     <div className="page-shell" id="top">
-      <SiteHeader isLanding />
+      <SiteHeader isLanding useBusinessPhone />
       <main className="imprint-page">
         <div className="imprint-page__inner">
           <p className="eyebrow">Rechtliche Informationen</p>
@@ -36,7 +35,7 @@ export function ImprintPage() {
           <section className="imprint-page__section" aria-labelledby="imprint-contact">
             <h2 id="imprint-contact">Kontakt</h2>
             <p>
-              Telefon: <PhoneLink>{BUSINESS.phoneDisplay}</PhoneLink>
+              Telefon: <a href={BUSINESS.phoneHref}>{BUSINESS.phoneDisplay}</a>
             </p>
             <p>
               E-Mail: <a href={`mailto:${BUSINESS.legal.email}`}>{BUSINESS.legal.email}</a>

@@ -1,5 +1,4 @@
-import { BUSINESS } from '../../constants/business';
-import { PhoneLink } from '../phone/PhoneLink';
+import { PhoneCallToAction } from '../phone/PhoneCallToAction';
 import { createTaxiStructuredData } from '../seo/createTaxiStructuredData';
 import { ContactSection } from './ContactSection';
 import { Hero } from './Hero';
@@ -27,10 +26,7 @@ export function HomePage() {
         </main>
         <SiteFooter />
       </div>
-      <PhoneLink className="mobile-call">
-        <span aria-hidden="true">☎</span>
-        {BUSINESS.phoneDisplay}
-      </PhoneLink>
+      <PhoneCallToAction className="mobile-call" showNumber />
     </>
   );
 }
