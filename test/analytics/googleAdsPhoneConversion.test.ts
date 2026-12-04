@@ -58,6 +58,13 @@ describe('Google Ads phone conversion', () => {
     });
   });
 
+  test('keeps a synchronized Swiss 0800 forwarding destination available for the call CTA', () => {
+    expect(createForwardingPhoneNumber('0800 123 456', '+41800123456')).toEqual({
+      display: '0800 123 456',
+      href: 'tel:+41800123456',
+    });
+  });
+
   test.each([
     ['invalid formatted number', 'not-a-number', '+41761234567'],
     ['invalid mobile number', '076 123 45 67', '1234'],
